@@ -1,0 +1,19 @@
+# Optional: local PostgreSQL for development/tests. (Not validated in the build environment - no Docker daemon was available.)
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: netops
+      POSTGRES_PASSWORD: netops
+      POSTGRES_DB: netops
+    ports: ["5432:5432"]
+    volumes:
+      - netops-data:/var/lib/postgresql/data
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U netops -d netops"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  netops-data:
